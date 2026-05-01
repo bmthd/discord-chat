@@ -4,13 +4,22 @@
   "private": true,
   "scripts": {
     "dev": "wrangler dev",
+    "dev:local": "wrangler dev --port 8790",
+    "tunnel": "./.bin/cloudflared tunnel --url http://127.0.0.1:8790",
+    "dev:tunnel": "npm run dev:local",
     "deploy": "wrangler deploy",
     "register": "bun run scripts/register-commands.ts",
     "type-check": "tsc --noEmit"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260426.1",
+    "@types/node": "^25.6.0",
     "typescript": "^6.0.3",
     "wrangler": "^4.85.0"
+  },
+  "dependencies": {
+    "@chat-adapter/discord": "^4.26.0",
+    "@chat-adapter/state-memory": "^4.26.0",
+    "chat": "^4.26.0"
   }
 }

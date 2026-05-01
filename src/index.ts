@@ -1,28 +1,41 @@
-import type { Env } from "./types";
-import { verifyDiscordRequest } from "./verify";
-import { routeInteraction } from "./interactions/handler";
+import { Chat } from "chat";
+import { createDiscordAdapter } from "@chat-adapter/discord";
+import { createMemoryState } from "@chat-adapter/state-memory";
+
+interface Env {
+  DISCORD_PUBLIC_KEY: string;
+  DISCORD_APPLICATION_ID: string;
+  DISCORD_BOT_TOKEN: string;
+}
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
-    if (request.method !== "POST") {
-      return new Response("Method Not Allowed", { status: 405 });
-    }
-
-    const { valid, body } = await verifyDiscordRequest(
-      request,
-      env.DISCORD_PUBLIC_KEY
-    );
-    if (!valid) {
-      return new Response("Invalid request signature", { status: 401 });
-    }
-
-    let interaction;
-    try {
-      interaction = JSON.parse(body);
-    } catch {
-      return new Response("Bad Request", { status: 400 });
-    }
-
-    return routeInteraction(interaction, env);
-  },
+  fetch: (request, env, context) => 
+    getBot(env).webhooks.discord(request, { waitUntil: context.waitUntil.bind(context) }),
 } satisfies ExportedHandler<Env>;
+
+
+let bot: Chat | null = null;
+
+function getBot(env: Env): Chat {
+  if (bot) return bot;
+
+  const discord = createDiscordAdapter({
+    publicKey: env.DISCORD_PUBLIC_KEY,
+    applicationId: env.DISCORD_APPLICATION_ID,
+    botToken: env.DISCORD_BOT_TOKEN,
+  });
+
+  bot = new Chat({
+    userName: "discord-chat",
+    adapters: { discord },
+    state: createMemoryState(),
+  });
+
+  bot.onSlashCommand("/chat", async (event) => {
+    // Phase 2: AI プロバイダー呼び出しに置き換える
+    await event.channel.post("Hello! AI responses coming soon.");
+  });
+
+  return bot;
+}
+

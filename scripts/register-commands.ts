@@ -12,7 +12,14 @@ const commands = [
   {
     name: "chat",
     description: "Chat with the AI assistant",
-    // Phase 2: add options here, e.g. a required "message" string option
+    options: [
+      {
+        name: "message",
+        description: "Your message to the AI",
+        type: 3, // STRING
+        required: true,
+      },
+    ],
   },
 ];
 
